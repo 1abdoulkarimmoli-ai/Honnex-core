@@ -1,0 +1,25 @@
+:root { --bg:#f6f7f9; --fg:#1b1f24; --muted:#667085; --brand:#0b6b3a; --line:#e4e7ec; --danger:#b42318; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--fg); }
+.topbar { display:flex; justify-content:space-between; align-items:center; padding:.75rem 1rem; background:#fff; border-bottom:1px solid var(--line); }
+.topbar nav { display:flex; gap:1rem; align-items:center; }
+.brand { font-weight:700; color:var(--brand); text-decoration:none; }
+.container { max-width:960px; margin:1rem auto; padding:0 1rem; }
+.card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:1rem; }
+.narrow { max-width:440px; margin:1rem auto; }
+label { display:block; margin:.6rem 0; font-size:.9rem; }
+input, select { display:block; width:100%; padding:.55rem; margin-top:.25rem; border:1px solid var(--line); border-radius:8px; font-size:1rem; }
+button, .button { padding:.55rem .9rem; border:0; border-radius:8px; background:var(--brand); color:#fff; cursor:pointer; font-size:.95rem; text-decoration:none; display:inline-block; }
+button:disabled { opacity:.6; cursor:not-allowed; }
+button.danger { background:var(--danger); }
+.topbar button { background:transparent; color:var(--fg); border:1px solid var(--line); }
+.alert { padding:.6rem .8rem; border-radius:8px; margin:.6rem 0; }
+.alert.error { background:#fef3f2; color:var(--danger); } .alert.success { background:#ecfdf3; color:#067647; }
+.muted { color:var(--muted); } .empty { color:var(--muted); padding:1rem; border:1px dashed var(--line); border-radius:8px; }
+.badge { font-size:.7rem; background:#eef4ff; color:#3538cd; padding:.1rem .45rem; border-radius:999px; vertical-align:middle; }
+.list { list-style:none; padding:0; } .list li { padding:.6rem 0; border-bottom:1px solid var(--line); }
+.tabs { display:flex; gap:1rem; flex-wrap:wrap; border-bottom:1px solid var(--line); margin-bottom:1rem; }
+.tabs a { padding:.4rem 0; text-decoration:none; color:var(--muted); } .tabs a.active { color:var(--brand); border-bottom:2px solid var(--brand); }
+.inline { display:inline-flex; gap:.5rem; }
+table { width:100%; border-collapse:collapse; background:#fff; } th, td { text-align:left; padding:.5rem; border-bottom:1px solid var(--line); font-size:.9rem; }
+@media (max-width:600px) { table { display:block; overflow-x:auto; } }
