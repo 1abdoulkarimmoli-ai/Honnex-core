@@ -1,7 +1,3 @@
 # Guide des migrations
 Fichiers dans `supabase/migrations/` (mêmes versions que l'historique distant du projet `HOMNEX`) :
-`20261002163555_create_homnex_core_schema` (historique : profils + prototype commerce, exportée), puis `20261031082500_core_01…`, `…082532_core_02…`, `…082630_core_03…`, `…082638_core_04…` (additives).
-- Base neuve : `supabase db push` rejoue les 5 fichiers dans l'ordre (la 01 et la 04 supposent les tables de la migration historique).
-- HOMNEX (déjà à jour) : ne rien rejouer.
-- Règles : une migration = un changement, non destructive, testée avant application distante, jamais modifiée après application.
-- Non vérifié : le rejeu des 5 fichiers sur une base vierge n'a pas été exécuté (pas de base jetable ni de CLI disponible) ; à valider avec `supabase db reset` en local.
+`20261002163555_create_homnex_core_schema` (historique : profils + prototype commerce, exportée), puis `20261031082500_core_01…`, `…082532_core_02…`, `…082630_core_03…`, `…082638_core_04…` (additives), puis `20261106093715_core_05_organization_name_no_link`, `20261106212705_core_06_require_confirmed_email`, `20261109123527_core_07_permissions_and_roles_catalog`, `20261109231905_core_08_member_positions_and_has_permission`, `20261110050116_core_09_organization_locations`, `20261110144845_core_10_position_invitations`, `20261110205656_core_11_profiles_organization_profile_verification`, `20261111084208_core_11b_fix_null_authorization`, `20261112120437_core_12_ownership_transfer_and_archive`, `20261113080238_core_13_audit_extended_security_events` (lot 1.2). Versions identiques à l'historique distant. Versions identiques à l'historique distant.

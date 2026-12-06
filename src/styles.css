@@ -23,3 +23,8 @@ button.danger { background:var(--danger); }
 .inline { display:inline-flex; gap:.5rem; }
 table { width:100%; border-collapse:collapse; background:#fff; } th, td { text-align:left; padding:.5rem; border-bottom:1px solid var(--line); font-size:.9rem; }
 @media (max-width:600px) { table { display:block; overflow-x:auto; } }
+.row { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.5rem; }
+.row-info { display:flex; flex-direction:column; min-width:0; overflow-wrap:anywhere; }
+.row-actions { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
+.row-actions select { width:auto; margin-top:0; }
+dl { margin: 0 0 1rem; } dt { color: var(--muted); font-size: .85rem; margin-top: .6rem; } dd { margin: 0; }

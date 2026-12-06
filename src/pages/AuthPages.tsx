@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
+import { appBaseUrl } from "../lib/appUrl";
 import { isValidEmail, isValidFullName, isValidPassword, normalizeEmail } from "../lib/validation";
 import { ErrorBox, Loading, SuccessBox } from "../components/ui";
 import { useAuth } from "../features/AuthContext";
@@ -59,7 +60,7 @@ export function SignupPage() {
     setBusy(true);
     const { error: err } = await supabase.auth.signUp({
       email: normalizeEmail(email), password,
-      options: { data: { full_name: fullName.trim() }, emailRedirectTo: `${window.location.origin}/connexion` },
+      options: { data: { full_name: fullName.trim() }, emailRedirectTo: `${appBaseUrl()}/connexion` },
     });
     setBusy(false);
     if (err) return setError(authMessage(err.message));
@@ -89,7 +90,7 @@ export function ForgotPasswordPage() {
     e.preventDefault(); setError(null);
     if (!isValidEmail(email)) return setError("Adresse email invalide.");
     setBusy(true);
-    await supabase.auth.resetPasswordForEmail(normalizeEmail(email), { redirectTo: `${window.location.origin}/nouveau-mot-de-passe` });
+    await supabase.auth.resetPasswordForEmail(normalizeEmail(email), { redirectTo: `${appBaseUrl()}/nouveau-mot-de-passe` });
     setBusy(false); setDone(true); // réponse identique que le compte existe ou non
   }
   return (

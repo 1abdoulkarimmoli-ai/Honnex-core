@@ -10,6 +10,9 @@ import { MembersPage } from "./pages/MembersPage";
 import { InvitationsPage } from "./pages/InvitationsPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { AcceptInvitationPage } from "./pages/AcceptInvitationPage";
+import { LocationsPage } from "./pages/LocationsPage";
+import { CompanyPage } from "./pages/CompanyPage";
+import { AuditPage } from "./pages/AuditPage";
 
 function Header() {
   const { session, signOut } = useAuth();
@@ -39,6 +42,9 @@ export function App() {
               <Route index element={<OrgDashboard />} />
               <Route path="membres" element={<MembersPage />} />
               <Route path="invitations" element={<InvitationsPage />} />
+              <Route path="etablissements" element={<LocationsPage />} />
+              <Route path="entreprise" element={<CompanyPage />} />
+              <Route path="journal" element={<AuditPage />} />
               <Route path="parametres" element={<SettingsPage />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />

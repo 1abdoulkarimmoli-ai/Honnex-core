@@ -1,4 +1,12 @@
 # Déploiement
-1. Supabase : Auth → URL Configuration : Site URL et Redirect URLs = domaine de l'application ; activer la confirmation d'email ; mot de passe min. 10.
-2. Variables d'environnement hébergeur : `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (jamais `service_role`).
-3. `npm run build` → publier `dist/` (Vercel/Netlify). Aucun déploiement sans validation explicite.
+## État actuel
+- Application publiée sur Vercel (projet `homnex-core`, équipe `projet-homnex`) : https://homnex-core.vercel.app
+- Variables : `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (clé publique « publishable »), jamais `service_role`.
+- Le projet n'est pas relié à GitHub : chaque publication se fait par envoi des fichiers (outil Vercel) ; pour un déploiement automatique, relier le dépôt dans Vercel.
+## Réglages Supabase requis (tableau de bord)
+- Authentication → URL Configuration : Site URL `https://homnex-core.vercel.app` ; Redirect URLs `https://homnex-core.vercel.app/**`.
+- Confirmation d'e-mail activée ; protection contre les mots de passe compromis à activer si l'offre le permet.
+## Procédure
+1. `npm run typecheck && npm run lint && npm test && npm run build` en local.
+2. Publier (Vercel) ; vérifier le statut READY et ouvrir l'adresse.
+3. Aucune migration distante sans validation : voir `docs/MIGRATIONS.md`.

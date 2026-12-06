@@ -1,3 +1,11 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>HOMNEX</title></head>
-<body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<body><div id="root"></div>
+<script>
+  // Filet de sécurité : si le JavaScript plante avant l'affichage, montrer l'erreur au lieu d'une page blanche.
+  window.addEventListener("error", function (e) {
+    var r = document.getElementById("root");
+    if (r && !r.children.length) { r.textContent = "Erreur JavaScript : " + e.message; }
+  });
+</script>
+<script type="module" src="/src/main.tsx"></script></body></html>
