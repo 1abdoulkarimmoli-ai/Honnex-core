@@ -34,8 +34,8 @@ Le fichier historique `security_suite.sql` (125 vérifications) est **obsolète*
 | Suite | Contenu | Dernier résultat réellement observé (base HOMNEX, transaction annulée) |
 |---|---|---|
 | `01_core_isolation.sql` | privilèges des tables et fonctions, sessions (banni, supprimé, non confirmé), isolation A/B (24 appels × 3 profils), escalade, propriétaire unique, invitations classiques, audit en ajout seul | **288 / 288** |
-| `02_rbac_locations_invitations.sql` | catalogue de 40 permissions et 13 postes, directeur / livreur / caissier, droits individuels, établissements et droits limités, invitations par poste, limitation des essais, événements de sécurité, retrait de membre | **254 / 255** à l'exécution complète ; l'échec LOC-7 était une erreur de test (nom d'un caractère refusé avant le contrôle). Test corrigé, puis revérifié seul : 5 / 5. Suite complète non relancée d'un bloc après correction |
-| `03_company_ownership_audit.sql` | profils et préférences, profil d'entreprise, vérification manuelle, audit enrichi, transfert de propriété, archivage et restauration | **198 / 228** à l'exécution complète : les 30 échecs venaient d'une seule erreur du harnais (le remplacement `@E` abîmait un e-mail de test). Sections ORG et VER rejouées après correction : **65 / 65**. Suite complète non relancée d'un bloc après correction |
+| `02_rbac_locations_invitations.sql` | catalogue de 40 permissions et 13 postes, directeur / livreur / caissier, droits individuels, établissements et droits limités, invitations par poste, limitation des essais, événements de sécurité, retrait de membre | **255 / 255 en un seul bloc** (6 déc. 2026, après correction de LOC-7). Première exécution : 254 / 255 |
+| `03_company_ownership_audit.sql` | profils et préférences, profil d'entreprise, vérification manuelle, audit enrichi, transfert de propriété, archivage et restauration | **228 / 228 en un seul bloc** (5 déc. 2026, après correction du harnais). Première exécution : 198 / 228, les 30 échecs venaient d'un e-mail de test abîmé par le remplacement `@E` |
 
 Après les exécutions : aucun compte ni donnée de test ne reste en base (5 comptes, 6 organisations, aucun administrateur de plateforme, aucun événement de sécurité de test).
 
@@ -43,3 +43,8 @@ Limites : les trois suites ont été exécutées sur la base HOMNEX (production 
 
 ## Contrôles du code front (4 déc. 2026, téléphone du propriétaire)
 `npm install && npm run typecheck && npm run lint && npm test && npm run build` : tout passe (tsc sans erreur, eslint sans avertissement, 9 tests Vitest sur 9, build Vite de 100 modules).
+
+**Total observé en un seul bloc par suite : 288 + 255 + 228 = 771 vérifications, 0 échec** (base HOMNEX, transactions annulées, aucune donnée de test conservée : 5 comptes, 7 organisations dont celles créées par le propriétaire, aucun compte de test, aucun administrateur de plateforme).
+
+## CI GitHub (7-8 déc. 2026)
+- `main` : CI #1 verte (48 s). Branche jetable `ci-echec-test` avec une erreur de type volontaire : CI #2 **rouge** (49 s) : le contrôle échoue bien quand il détecte une erreur. La branche de test est à supprimer après usage.

@@ -9,6 +9,7 @@ alter table public.audit_events add constraint audit_events_event_type_check che
   'organization.profile_updated','organization.verification_submitted','organization.verification_changed'
 ));
 
+-- Profil personnel : prénom, nom, nom d'utilisateur
 alter table public.profiles
   add column first_name text check (first_name is null or char_length(first_name) between 1 and 60),
   add column last_name text check (last_name is null or char_length(last_name) between 1 and 60),
@@ -16,6 +17,7 @@ alter table public.profiles
 create unique index profiles_username_uq on public.profiles (lower(username)) where username is not null;
 grant update (first_name, last_name, username) on public.profiles to authenticated;
 
+-- Préférences personnelles
 create table public.user_settings (
   user_id uuid primary key references auth.users(id) on delete cascade,
   locale text not null default 'fr' check (locale in ('fr','en')),
@@ -34,6 +36,7 @@ grant select on public.user_settings to authenticated;
 grant insert (user_id, locale, timezone) on public.user_settings to authenticated;
 grant update (locale, timezone) on public.user_settings to authenticated;
 
+-- Profil d'entreprise
 create table public.organization_profiles (
   organization_id uuid primary key references public.organizations(id) on delete cascade,
   legal_name text check (legal_name is null or (char_length(legal_name) between 2 and 120 and legal_name !~* '(https?://|www\.|://)')),
@@ -56,6 +59,7 @@ create table public.organization_profiles (
 );
 create trigger organization_profiles_touch_updated_at before update on public.organization_profiles
   for each row execute function core_private.touch_updated_at();
+
 insert into public.organization_profiles (organization_id) select o.id from public.organizations o on conflict do nothing;
 
 create or replace function core_private.create_org_profile()
@@ -74,6 +78,7 @@ create policy organization_profiles_select on public.organization_profiles
 revoke all on public.organization_profiles from anon, authenticated;
 grant select on public.organization_profiles to authenticated;
 
+-- Vérification manuelle (aucune API officielle supposée)
 create table public.platform_admins (
   user_id uuid primary key references auth.users(id) on delete cascade,
   created_at timestamptz not null default now()
@@ -107,6 +112,7 @@ create unique index organization_verifications_open_uq on public.organization_ve
 create index organization_verifications_org_idx on public.organization_verifications (organization_id, created_at desc);
 create trigger organization_verifications_touch_updated_at before update on public.organization_verifications
   for each row execute function core_private.touch_updated_at();
+
 alter table public.organization_verifications enable row level security;
 create policy organization_verifications_select on public.organization_verifications
   for select to authenticated
@@ -114,6 +120,7 @@ create policy organization_verifications_select on public.organization_verificat
 revoke all on public.organization_verifications from anon, authenticated;
 grant select on public.organization_verifications to authenticated;
 
+-- Modifier l'identité officielle invalide une vérification acquise
 create or replace function core_private.invalidate_verification()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
@@ -130,6 +137,7 @@ revoke all on function core_private.invalidate_verification() from public, anon,
 create trigger organization_profiles_invalidate_verification after update on public.organization_profiles
   for each row execute function core_private.invalidate_verification();
 
+-- Utilitaire de validation de texte
 create or replace function core_private.clean_text(p text, p_min integer, p_max integer, p_field text)
 returns text language plpgsql immutable set search_path = '' as $$
 declare v text := nullif(btrim(coalesce(p, '')), '');
@@ -142,6 +150,7 @@ begin
 end $$;
 revoke all on function core_private.clean_text(text, integer, integer, text) from public, anon, authenticated;
 
+-- RPC : profil de l'entreprise
 create or replace function public.update_organization_profile(p_org uuid, p_data jsonb)
 returns void language plpgsql security definer set search_path = '' as $$
 declare
@@ -253,6 +262,21 @@ begin
   return v_id;
 end $$;
 
+create or replace function public.get_verification_status(p_org uuid)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare v public.organization_verifications;
+begin
+  if core_private.current_uid() is null then raise exception 'not_authenticated' using errcode = '28000'; end if;
+  if not (core_private.can_view_all(p_org) or core_private.has_permission(p_org, 'organization.settings.update')) then
+    raise exception 'access_denied' using errcode = '42501';
+  end if;
+  select * into v from public.organization_verifications x where x.organization_id = p_org order by x.created_at desc limit 1;
+  if v.id is null then return jsonb_build_object('status', 'NOT_SUBMITTED'); end if;
+  return jsonb_build_object('status', v.status, 'case_id', v.id, 'submitted_at', v.submitted_at, 'reviewed_at', v.reviewed_at,
+    'note', case when v.status in ('INFO_REQUESTED','REJECTED') then v.reviewer_note else null end);
+end $$;
+
+-- Côté plateforme : seul un administrateur de la plateforme peut instruire une vérification
 create or replace function public.review_organization_verification(p_case uuid, p_status text, p_note text default null)
 returns void language plpgsql security definer set search_path = '' as $$
 declare v public.organization_verifications; v_note text := nullif(btrim(coalesce(p_note, '')), '');
@@ -270,14 +294,14 @@ begin
   perform core_private.log_event(v.organization_id, 'organization.verification_changed', null,
     jsonb_build_object('verification_id', v.id, 'status', p_status));
 end $$;
--- get_verification_status : voir la migration 11b (version corrigée)
 
 do $$
 declare f text;
 begin
   foreach f in array array[
     'public.update_organization_profile(uuid,jsonb)','public.get_organization_profile(uuid)',
-    'public.submit_verification(uuid,text)','public.review_organization_verification(uuid,text,text)'
+    'public.submit_verification(uuid,text)','public.get_verification_status(uuid)',
+    'public.review_organization_verification(uuid,text,text)'
   ] loop
     execute format('revoke all on function %s from public, anon', f);
     execute format('grant execute on function %s to authenticated', f);

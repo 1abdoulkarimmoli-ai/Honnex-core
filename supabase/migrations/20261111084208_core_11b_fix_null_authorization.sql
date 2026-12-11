@@ -1,6 +1,6 @@
--- HOMNEX CORE 1.2 — 11b : correctif de sécurité (NULL dans les contrôles d'autorisation)
--- is_founder / can_view_all renvoyaient NULL pour un non-membre, ce qui désactivait les contrôles écrits
--- sous la forme `if not (can_view_all(...) or ...)`. Elles renvoient désormais toujours true/false.
+-- HOMNEX CORE 1.2 — 11b : correctif de sécurité. is_founder / can_view_all renvoyaient NULL pour un non-membre,
+-- ce qui désactivait les contrôles écrits sous la forme `if not (can_view_all(...) or ...)`.
+-- Elles renvoient désormais toujours true ou false ; get_verification_status teste explicitement.
 create or replace function core_private.is_founder(p_org uuid)
 returns boolean language sql stable security definer set search_path = '' as $$
   select coalesce(core_private.member_role(p_org) = 'OWNER', false)
@@ -29,5 +29,3 @@ begin
   return jsonb_build_object('status', v.status, 'case_id', v.id, 'submitted_at', v.submitted_at, 'reviewed_at', v.reviewed_at,
     'note', case when v.status in ('INFO_REQUESTED','REJECTED') then v.reviewer_note else null end);
 end $$;
-revoke all on function public.get_verification_status(uuid) from public, anon;
-grant execute on function public.get_verification_status(uuid) to authenticated;
